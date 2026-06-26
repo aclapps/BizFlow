@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BizFlow - Platform Otomasi & Manajemen UMKM Modern</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Animate.css for entrance animations -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        brand: {
+                            pink: '#FF2E93',
+                            purple: '#A124F6',
+                            blue: '#1363DF',
+                            teal: '#06B6D4',
+                            amber: '#F59E0B',
+                            cream: '#FDFBF7'
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #FDFBF7; /* Warna Krem Terang Bersih */
+            color: #334155;
+            overflow-x: hidden;
+        }
+        /* Custom Glowing & Gradients */
+        .glow-pink:hover {
+            box-shadow: 0 10px 25px -5px rgba(255, 46, 147, 0.4);
+        }
+        .glow-blue:hover {
+            box-shadow: 0 10px 25px -5px rgba(19, 99, 223, 0.4);
+        }
+        /* Glassmorphism background for Light Theme */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 1);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F3F4F6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        
+        /* Smooth Tab Transitions */
+        .tab-content {
+            display: none;
+        }
+        .tab-content.active {
+            display: block;
+            animation: fadeIn 0.4s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Top Navigation -->
+    <nav class="sticky top-0 z-50 glass-card border-b border-gray-100 px-4 py-3 md:px-8">
+        <div class="max-w-7xl mx-auto flex items-center justify-between">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-pink via-brand-purple to-brand-blue flex items-center justify-center shadow-lg shadow-brand-purple/20 animate-pulse">
+                    <i data-lucide="zap" class="text-white w-6 h-6"></i>
+                </div>
+                <div>
+                    <span class="text-xl font-extrabold bg-gradient-to-r from-brand-pink via-brand-purple to-brand-blue bg-clip-text text-transparent">BizFlow</span>
+                    <span class="text-xs block text-gray-500 font-medium">Otomasi Bisnis Pintar</span>
+                </div>
+            </div>
+            
+            <!-- Desktop Menu -->
+            <div class="hidden md:flex items-center gap-3 bg-gray-100/80 p-1.5 rounded-xl border border-gray-200">
+                <button onclick="switchTab('dashboard')" class="tab-btn active-tab flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-lg text-gray-800 bg-white shadow-sm border border-gray-200 transition-all">
+                    <i data-lucide="layout-dashboard" class="w-4 h-4 text-brand-pink"></i> Dasbor
+                </button>
+                <button onclick="switchTab('invoice')" class="tab-btn flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-white/50 transition-all">
+                    <i data-lucide="receipt" class="w-4 h-4 text-brand-purple"></i> Buat Invoice
+                </button>
+                <button onclick="switchTab('cogs')" class="tab-btn flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-white/50 transition-all">
+                    <i data-lucide="calculator" class="w-4 h-4 text-brand-blue"></i> Harga Jual (COGS)
+                </button>
+                <button onclick="switchTab('marketing')" class="tab-btn flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-white/50 transition-all">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-brand-teal"></i> Promosi Otomatis
+                </button>
+            </div>
+
+            <!-- API Configuration & Status -->
+            <div class="flex items-center gap-4">
+                <div class="flex items-center gap-2 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-100 hidden sm:flex">
+                    <span class="relative flex h-2.5 w-2.5">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                        <span class="relative inline-flex rounded-full h-2.5 w-2.5 bg-emerald-500"></span>
+                    </span>
+                    <span class="text-xs text-emerald-700 font-bold">Sistem Siap</span>
+                </div>
+                <button onclick="openSettings()" class="p-2.5 rounded-xl bg-white border border-gray-200 shadow-sm hover:shadow-md text-gray-600 hover:text-brand-purple transition-all" title="Pengaturan Toko">
+                    <i data-lucide="settings" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+        
+        <!-- Mobile Menu (Scrollable) -->
+        <div class="flex md:hidden overflow-x-auto mt-3 pb-2 gap-2 snap-x">
+            <button onclick="switchTab('dashboard')" class="tab-btn-mobile snap-start shrink-0 flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-lg text-gray-800 bg-white shadow-sm border border-gray-200">
+                <i data-lucide="layout-dashboard" class="w-4 h-4 text-brand-pink"></i> Dasbor
+            </button>
+            <button onclick="switchTab('invoice')" class="tab-btn-mobile snap-start shrink-0 flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg text-gray-500 bg-gray-100 border border-transparent">
+                <i data-lucide="receipt" class="w-4 h-4 text-brand-purple"></i> Invoice & WA
+            </button>
+            <button onclick="switchTab('cogs')" class="tab-btn-mobile snap-start shrink-0 flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg text-gray-500 bg-gray-100 border border-transparent">
+                <i data-lucide="calculator" class="w-4 h-4 text-brand-blue"></i> Kalkulator Harga
+            </button>
+            <button onclick="switchTab('marketing')" class="tab-btn-mobile snap-start shrink-0 flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg text-gray-500 bg-gray-100 border border-transparent">
+                <i data-lucide="sparkles" class="w-4 h-4 text-brand-teal"></i> Promosi
+            </button>
+        </div>
+    </nav>
+
+    <!-- Main Container -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 md:p-8">
+        
+        <!-- Tab 1: Dasbor Utama -->
+        <section id="tab-dashboard" class="tab-content active space-y-6">
+            <!-- Header Sambutan -->
+            <div class="p-6 md:p-8 rounded-3xl bg-gradient-to-br from-pink-50 via-purple-50 to-blue-50 border border-white shadow-lg shadow-purple-900/5 relative overflow-hidden">
+                <div class="absolute -right-10 -top-10 w-64 h-64 bg-gradient-to-br from-brand-purple/20 to-brand-pink/20 rounded-full blur-3xl"></div>
+                <div class="absolute left-10 -bottom-20 w-64 h-64 bg-gradient-to-tr from-brand-blue/20 to-brand-teal/20 rounded-full blur-3xl"></div>
+                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-6">
+                    <div>
+                        <span class="px-3 py-1 text-xs font-bold rounded-full bg-white text-brand-pink border border-pink-100 uppercase tracking-widest shadow-sm">BIZFLOW OTOMASI</span>
+                        <h1 class="text-3xl md:text-4xl font-extrabold mt-3 text-gray-900">Halo Wirausahawan!</h1>
+                        <p class="text-gray-600 mt-2 max-w-xl text-sm leading-relaxed">Kelola omset, buat invoice, dan kirim pesan ke pelanggan hanya dalam beberapa klik. Desain bersih, mudah, dan langsung siap pakai.</p>
+                    </div>
+                    <div class="flex gap-3">
+                        <button onclick="switchTab('invoice')" class="px-6 py-3.5 rounded-xl bg-gradient-to-r from-brand-pink to-brand-purple text-white font-bold text-sm flex items-center gap-2 shadow-lg glow-pink transition-all transform hover:-translate-y-1">
+                            <i data-lucide="plus-circle" class="w-5 h-5"></i> Buat Transaksi Baru
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Overview Cards -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <div class="glass-card p-5 rounded-2xl hover:border-pink-200 transition-all duration-300 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-125 transition-transform group-hover:opacity-10 text-brand-pink">
+                        <i data-lucide="wallet" class="w-20 h-20"></i>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-pink-50 flex items-center justify-center mb-3 text-brand-pink">
+                        <i data-lucide="trending-up" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-sm font-semibold text-gray-500">Total Omset Penjualan</span>
+                    <h3 id="stat-revenue" class="text-2xl md:text-3xl font-black text-gray-900 mt-1">Rp 0</h3>
+                </div>
+                
+                <div class="glass-card p-5 rounded-2xl hover:border-purple-200 transition-all duration-300 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-125 transition-transform group-hover:opacity-10 text-brand-purple">
+                        <i data-lucide="shopping-bag" class="w-20 h-20"></i>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-purple-50 flex items-center justify-center mb-3 text-brand-purple">
+                        <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-sm font-semibold text-gray-500">Jumlah Transaksi</span>
+                    <h3 id="stat-transactions" class="text-2xl md:text-3xl font-black text-gray-900 mt-1">0 Transaksi</h3>
+                </div>
+                
+                <div class="glass-card p-5 rounded-2xl hover:border-blue-200 transition-all duration-300 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-125 transition-transform group-hover:opacity-10 text-brand-blue">
+                        <i data-lucide="coins" class="w-20 h-20"></i>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-blue-50 flex items-center justify-center mb-3 text-brand-blue">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-sm font-semibold text-gray-500">Estimasi Keuntungan</span>
+                    <h3 id="stat-profit" class="text-2xl md:text-3xl font-black text-gray-900 mt-1">Rp 0</h3>
+                </div>
+                
+                <div class="glass-card p-5 rounded-2xl hover:border-teal-200 transition-all duration-300 relative overflow-hidden group">
+                    <div class="absolute top-0 right-0 p-4 opacity-5 group-hover:scale-125 transition-transform group-hover:opacity-10 text-brand-teal">
+                        <i data-lucide="message-square" class="w-20 h-20"></i>
+                    </div>
+                    <div class="w-10 h-10 rounded-full bg-teal-50 flex items-center justify-center mb-3 text-brand-teal">
+                        <i data-lucide="zap" class="w-5 h-5"></i>
+                    </div>
+                    <span class="text-sm font-semibold text-gray-500">Siap Otomasi WA</span>
+                    <h3 id="stat-chat" class="text-2xl md:text-3xl font-black text-gray-900 mt-1">100% Aktif</h3>
+                </div>
+            </div>
+
+            <!-- Chart & Activity Section -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Chart Area -->
+                <div class="glass-card p-6 rounded-2xl lg:col-span-2 flex flex-col justify-between">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <h2 class="text-lg font-bold text-gray-900">Grafik Penjualan</h2>
+                            <p class="text-xs text-gray-500">Pergerakan omset vs estimasi keuntungan</p>
+                        </div>
+                        <span class="px-2.5 py-1 text-xs font-bold rounded-lg bg-pink-50 text-brand-pink border border-pink-100">Live Chart</span>
+                    </div>
+                    <div class="w-full h-64 md:h-80">
+                        <canvas id="performanceChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Recent Activities / Fast Tools -->
+                <div class="glass-card p-6 rounded-2xl flex flex-col justify-between">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900 mb-4">Fitur Andalan</h2>
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100 hover:shadow-md transition">
+                                <div class="p-2 rounded-lg bg-brand-purple/10 text-brand-purple">
+                                    <i data-lucide="smartphone" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-800">Kirim WA Langsung</h4>
+                                    <p class="text-[11px] text-gray-500 mt-0.5 leading-tight">Masukkan nomor HP pelanggan di form Invoice, klik kirim, otomatis masuk ke chat WA.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100 hover:shadow-md transition">
+                                <div class="p-2 rounded-lg bg-brand-teal/10 text-brand-teal">
+                                    <i data-lucide="cpu" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-800">Pembuat Promosi Instan</h4>
+                                    <p class="text-[11px] text-gray-500 mt-0.5 leading-tight">Tak perlu pusing merangkai kata. Gunakan tab Promosi untuk buat iklan otomatis.</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3 p-3 rounded-xl bg-gray-50 border border-gray-100 hover:shadow-md transition">
+                                <div class="p-2 rounded-lg bg-brand-pink/10 text-brand-pink">
+                                    <i data-lucide="calculator" class="w-5 h-5"></i>
+                                </div>
+                                <div>
+                                    <h4 class="text-sm font-bold text-gray-800">Harga Jual Aman</h4>
+                                    <p class="text-[11px] text-gray-500 mt-0.5 leading-tight">Kalkulator COGS memastikan Anda tidak rugi dan profit tetap terjaga.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mt-6 pt-4 border-t border-gray-100">
+                        <button onclick="downloadCSVData()" class="w-full py-2.5 rounded-xl bg-white border border-gray-200 shadow-sm hover:bg-gray-50 text-gray-800 font-bold text-xs flex items-center justify-center gap-2 transition">
+                            <i data-lucide="download" class="w-4 h-4 text-brand-blue"></i> Unduh Rekap Data Penjualan
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Active Transactions List -->
+            <div class="glass-card p-6 rounded-2xl">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                    <div>
+                        <h2 class="text-lg font-bold text-gray-900">Riwayat Transaksi Terakhir</h2>
+                        <p class="text-xs text-gray-500">Tersimpan otomatis dengan aman di perangkat Anda</p>
+                    </div>
+                    <button onclick="clearAllTransactions()" class="px-3.5 py-1.5 rounded-lg bg-red-50 text-red-600 border border-red-100 hover:bg-red-100 text-xs font-bold flex items-center gap-1.5 transition">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i> Hapus Riwayat
+                    </button>
+                </div>
+                
+                <div class="overflow-x-auto rounded-xl border border-gray-100">
+                    <table class="w-full text-left text-sm text-gray-700">
+                        <thead class="text-xs uppercase bg-gray-50 text-gray-500 border-b border-gray-200">
+                            <tr>
+                                <th class="p-4">No. Invoice / Tgl</th>
+                                <th class="p-4">Pelanggan</th>
+                                <th class="p-4">Pesanan</th>
+                                <th class="p-4">Total Harga</th>
+                                <th class="p-4">Status</th>
+                                <th class="p-4 text-right">Aksi</th>
+                            </tr>
+                        </thead>
+                        <tbody id="transaction-table-body" class="bg-white">
+                            <!-- Diisi secara dinamis oleh JavaScript -->
+                            <tr>
+                                <td colspan="6" class="text-center p-8 text-gray-400">
+                                    <div class="flex flex-col items-center gap-2">
+                                        <i data-lucide="folder-open" class="w-8 h-8"></i>
+                                        <span>Belum ada transaksi terdaftar.</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 2: Otomasi Invoice & Order -->
+        <section id="tab-invoice" class="tab-content space-y-6">
+            <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+                <!-- Form Input Transaksi -->
+                <div class="glass-card p-6 rounded-2xl lg:col-span-2 space-y-4 shadow-xl shadow-purple-900/5">
+                    <div class="border-b border-gray-100 pb-3">
+                        <h2 class="text-lg font-extrabold text-gray-900 flex items-center gap-2">
+                            <i data-lucide="file-edit" class="text-brand-pink w-5 h-5"></i> Input Data Pesanan
+                        </h2>
+                        <p class="text-xs text-gray-500 mt-1">Isi form ini untuk membuat struk digital dan link otomatis WhatsApp pelanggan.</p>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Nama Pelanggan <span class="text-red-500">*</span></label>
+                            <input type="text" id="inv-client" placeholder="Contoh: Budi Santoso" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-pink/30 focus:border-brand-pink text-sm transition">
+                        </div>
+                        <div>
+                            <div class="flex justify-between items-end mb-1">
+                                <label class="block text-xs font-bold text-gray-700">Nomor WhatsApp <span class="text-red-500">*</span></label>
+                                <span class="text-[10px] text-brand-blue font-semibold bg-blue-50 px-2 py-0.5 rounded">Penting untuk Kirim Pesan</span>
+                            </div>
+                            <input type="text" id="inv-phone" placeholder="Contoh: 08123456789" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-purple/30 focus:border-brand-purple text-sm transition">
+                            <p class="text-[10px] text-gray-500 mt-1 ml-1"><i data-lucide="info" class="w-3 h-3 inline pb-0.5"></i> Cukup ketik nomor biasa (08... atau 628...). Sistem memformat otomatis.</p>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Nama Produk / Pesanan <span class="text-red-500">*</span></label>
+                            <input type="text" id="inv-item" placeholder="Contoh: Kopi Susu Aren Literan" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-pink/30 focus:border-brand-pink text-sm transition">
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Harga Satuan (Rp) <span class="text-red-500">*</span></label>
+                                <input type="number" id="inv-price" placeholder="15000" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-pink/30 focus:border-brand-pink text-sm transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Jumlah Beli <span class="text-red-500">*</span></label>
+                                <input type="number" id="inv-qty" value="1" min="1" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-pink/30 focus:border-brand-pink text-sm transition">
+                            </div>
+                        </div>
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Total Diskon (Rp)</label>
+                                <input type="number" id="inv-discount" value="0" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-pink/30 focus:border-brand-pink text-sm transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1">Pembayaran</label>
+                                <select id="inv-payment" class="w-full px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-pink/30 focus:border-brand-pink text-sm transition font-medium">
+                                    <option value="Transfer Bank">Transfer Bank</option>
+                                    <option value="QRIS / E-Wallet">QRIS / E-Wallet</option>
+                                    <option value="Cash / COD">Cash / COD</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1">Catatan (Opsional)</label>
+                            <textarea id="inv-notes" placeholder="Contoh: Tolong packing rapi, dikirim sore hari." class="w-full h-16 px-4 py-2.5 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-pink/30 focus:border-brand-pink text-sm transition resize-none"></textarea>
+                        </div>
+                    </div>
+
+                    <div class="pt-4 flex flex-col gap-2 mt-2 border-t border-gray-100">
+                        <button onclick="generateInvoice()" class="w-full py-3.5 rounded-xl bg-gradient-to-r from-brand-pink to-brand-purple text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-pink-500/30 transition-all hover:scale-[1.02]">
+                            <i data-lucide="check-circle" class="w-5 h-5"></i> Simpan & Buat Teks WA
+                        </button>
+                        <button onclick="resetInvoiceForm()" class="w-full py-2.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-600 font-bold text-xs transition">
+                            Bersihkan Input Form
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Preview Invoice & Teks Otomasi -->
+                <div class="lg:col-span-3 space-y-6">
+                    
+                    <!-- WhatsApp Message Automation Center -->
+                    <div class="glass-card p-6 rounded-2xl space-y-4 shadow-xl shadow-teal-900/5 border-l-4 border-l-brand-teal">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-lg font-extrabold text-gray-900 flex items-center gap-2">
+                                    <i data-lucide="message-square" class="text-brand-teal w-6 h-6 fill-teal-100"></i> Otomasi Kirim WhatsApp
+                                </h3>
+                                <p class="text-xs text-gray-500 mt-1">Teks struk otomatis dibuat dari form di sebelah kiri.</p>
+                            </div>
+                            <span class="px-3 py-1 text-[10px] font-bold rounded-full bg-teal-50 text-brand-teal border border-teal-100 uppercase">Siap Kirim</span>
+                        </div>
+                        
+                        <textarea id="whatsapp-text-area" class="w-full h-44 p-4 rounded-xl bg-teal-50/50 border border-teal-100 text-gray-800 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-teal focus:border-transparent text-[13px] transition font-mono leading-relaxed shadow-inner" placeholder="Silakan isi form di samping dan klik 'Simpan & Buat Teks WA', struk akan muncul di sini..."></textarea>
+                        
+                        <div class="flex flex-col sm:flex-row gap-3 pt-2">
+                            <button onclick="sendWhatsApp()" class="flex-1 py-3.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/30 transition-all transform hover:-translate-y-1">
+                                <i data-lucide="send" class="w-5 h-5"></i> Kirim Langsung ke WA Pelanggan
+                            </button>
+                            <button onclick="copyToClipboard()" class="sm:flex-none px-6 py-3.5 rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-700 font-bold text-sm flex items-center justify-center gap-2 shadow-sm transition">
+                                <i data-lucide="copy" class="w-4 h-4 text-brand-blue"></i> Salin Teks
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Invoice Template Live Preview -->
+                    <div id="invoice-preview-card" class="bg-white p-6 rounded-3xl border border-gray-200 relative overflow-hidden shadow-sm">
+                        <div class="absolute -right-16 -bottom-16 w-48 h-48 bg-pink-50 rounded-full blur-3xl"></div>
+                        
+                        <!-- Invoice Header -->
+                        <div class="flex justify-between items-start border-b border-gray-100 pb-4">
+                            <div>
+                                <h3 class="text-2xl font-black text-gray-800">INVOICE</h3>
+                                <p class="text-[10px] text-gray-400 font-bold uppercase mt-1 tracking-widest">Struk Pembelian Digital</p>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-xs font-extrabold px-3 py-1 rounded-lg bg-gray-100 text-gray-700" id="inv-preview-id">#INV-000000</span>
+                                <p class="text-[11px] font-semibold text-gray-500 mt-2" id="inv-preview-date">Tanggal: --/--/----</p>
+                            </div>
+                        </div>
+
+                        <!-- Invoice Body -->
+                        <div class="grid grid-cols-2 gap-4 my-5 text-sm">
+                            <div>
+                                <span class="text-gray-400 block font-bold text-[10px] uppercase">Tagihan Kepada:</span>
+                                <span class="text-gray-900 font-extrabold block mt-1" id="inv-preview-client">Nama Pelanggan</span>
+                                <span class="text-gray-500 block mt-0.5 text-xs font-medium" id="inv-preview-phone">-</span>
+                            </div>
+                            <div class="text-right">
+                                <span class="text-gray-400 block font-bold text-[10px] uppercase">Pembayaran Via:</span>
+                                <span class="text-gray-900 font-bold block mt-1" id="inv-preview-pay">-</span>
+                            </div>
+                        </div>
+
+                        <!-- Item Table -->
+                        <div class="bg-gray-50 rounded-xl p-4 my-4 border border-gray-100">
+                            <div class="grid grid-cols-12 text-[10px] font-bold text-gray-400 uppercase border-b border-gray-200 pb-2 mb-3">
+                                <div class="col-span-6">Nama Produk</div>
+                                <div class="col-span-2 text-center">JML</div>
+                                <div class="col-span-2 text-right">Harga</div>
+                                <div class="col-span-2 text-right">Total</div>
+                            </div>
+                            <div class="grid grid-cols-12 text-sm text-gray-800 items-center">
+                                <div class="col-span-6 font-bold" id="inv-preview-desc">Belum Ada Item</div>
+                                <div class="col-span-2 text-center font-semibold" id="inv-preview-qty">0</div>
+                                <div class="col-span-2 text-right font-medium text-xs text-gray-600" id="inv-preview-price">Rp 0</div>
+                                <div class="col-span-2 text-right font-black" id="inv-preview-total-row">Rp 0</div>
+                            </div>
+                        </div>
+
+                        <!-- Price Summary -->
+                        <div class="border-t border-gray-100 pt-4 flex flex-col items-end space-y-2 text-sm">
+                            <div class="flex justify-between w-full sm:w-1/2">
+                                <span class="text-gray-500 font-medium">Diskon Potongan:</span>
+                                <span class="text-red-500 font-bold" id="inv-preview-disc-val">-Rp 0</span>
+                            </div>
+                            <div class="flex justify-between w-full sm:w-1/2 pt-2 border-t border-gray-200">
+                                <span class="text-gray-800 font-extrabold text-lg">Total Akhir:</span>
+                                <span class="text-brand-pink font-black text-xl" id="inv-preview-grand">Rp 0</span>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-8 pt-4 border-t border-gray-100 text-xs text-center text-gray-400 font-medium">
+                            Dibuat secara otomatis dengan Sistem BizFlow
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 3: Kalkulator Harga Jual & COGS -->
+        <section id="tab-cogs" class="tab-content space-y-6">
+            <div class="p-6 md:p-8 rounded-3xl bg-gradient-to-r from-blue-50 to-teal-50 border border-blue-100 relative overflow-hidden">
+                <div class="relative z-10">
+                    <h1 class="text-2xl font-extrabold text-gray-900 flex items-center gap-3">
+                        <div class="p-2.5 bg-white rounded-xl shadow-sm text-brand-blue"><i data-lucide="calculator" class="w-6 h-6"></i></div>
+                        Kalkulator Harga Jual Cerdas
+                    </h1>
+                    <p class="text-sm text-gray-600 mt-3 max-w-2xl leading-relaxed">Jangan sampai salah harga dan rugi! Masukkan modal bahan baku dan operasional Anda di sini, sistem akan menghitung otomatis batas harga jual minimum agar target keuntungan Anda tercapai.</p>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Form Input COGS -->
+                <div class="glass-card p-6 md:p-8 rounded-3xl lg:col-span-2 space-y-5 shadow-lg shadow-blue-900/5">
+                    
+                    <div class="space-y-4">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1.5">Nama Produk/Resep</label>
+                                <input type="text" id="cogs-product-name" placeholder="Contoh: Kopi Susu Gula Aren" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:bg-white focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue text-sm transition">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-gray-700 mb-1.5">Hasil Jadi per Produksi (Porsi/Pcs)</label>
+                                <input type="number" id="cogs-batch-qty" value="10" min="1" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:bg-white focus:ring-2 focus:ring-brand-blue/30 focus:border-brand-blue text-sm transition font-bold">
+                            </div>
+                        </div>
+
+                        <div class="bg-blue-50/50 p-4 rounded-2xl border border-blue-100 mt-4">
+                            <h4 class="text-xs font-extrabold text-brand-blue uppercase tracking-wider mb-3 flex items-center gap-2"><i data-lucide="shopping-basket" class="w-4 h-4"></i> Modal Bahan Baku</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Total Belanja Bahan (Rp)</label>
+                                    <input type="number" id="cogs-raw-materials" placeholder="Contoh: 50000" class="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-900 focus:ring-2 focus:ring-brand-blue focus:outline-none text-sm font-medium">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Total Harga Kemasan/Botol (Rp)</label>
+                                    <input type="number" id="cogs-packaging" placeholder="Contoh: 10000" class="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-900 focus:ring-2 focus:ring-brand-blue focus:outline-none text-sm font-medium">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-purple-50/50 p-4 rounded-2xl border border-purple-100">
+                            <h4 class="text-xs font-extrabold text-brand-purple uppercase tracking-wider mb-3 flex items-center gap-2"><i data-lucide="zap" class="w-4 h-4"></i> Modal Operasional (Listrik/Tenaga)</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Upah Pegawai Pembuatan (Rp)</label>
+                                    <input type="number" id="cogs-labor" placeholder="Contoh: 15000" class="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-900 focus:ring-2 focus:ring-brand-purple focus:outline-none text-sm font-medium">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-gray-600 mb-1">Perkiraan Gas/Listrik/Lainnya (Rp)</label>
+                                    <input type="number" id="cogs-utilities" placeholder="Contoh: 5000" class="w-full px-4 py-2.5 rounded-xl bg-white border border-gray-200 text-gray-900 focus:ring-2 focus:ring-brand-purple focus:outline-none text-sm font-medium">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-pink-50/50 p-4 rounded-2xl border border-pink-100">
+                            <h4 class="text-xs font-extrabold text-brand-pink uppercase tracking-wider mb-2 flex items-center gap-2"><i data-lucide="target" class="w-4 h-4"></i> Target Keuntungan</h4>
+                            <div>
+                                <label class="block text-xs font-medium text-gray-600 mb-3">Geser untuk menentukan persentase untung yang diinginkan dari harga jual</label>
+                                <div class="flex items-center gap-4">
+                                    <input type="range" id="cogs-margin" min="5" max="80" value="40" oninput="updateMarginLabel(this.value)" class="w-full h-2 bg-pink-200 rounded-lg appearance-none cursor-pointer accent-brand-pink">
+                                    <span id="margin-percentage" class="text-lg font-black text-brand-pink bg-white px-4 py-1.5 rounded-xl border border-pink-200 shadow-sm shrink-0">40%</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-2">
+                        <button onclick="calculateCOGS()" class="w-full py-4 rounded-2xl bg-gray-900 hover:bg-gray-800 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg transition-all hover:-translate-y-1">
+                            <i data-lucide="check-square" class="w-5 h-5"></i> Hitung Modal & Harga Jual Sekarang
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Hasil Kalkulasi COGS -->
+                <div class="glass-card p-6 md:p-8 rounded-3xl flex flex-col space-y-6 shadow-xl shadow-brand-blue/5 border-t-4 border-t-brand-blue">
+                    <div>
+                        <h3 class="text-lg font-extrabold text-gray-900 border-b border-gray-100 pb-3">Hasil Analisis Harga</h3>
+                        
+                        <div class="space-y-4 mt-5">
+                            <div>
+                                <span class="text-xs text-gray-500 font-bold uppercase tracking-wider">Total Modal Produksi</span>
+                                <span id="cogs-res-total-cost" class="text-xl font-black text-gray-800 block mt-0.5">Rp 0</span>
+                            </div>
+                            
+                            <div class="pt-3 border-t border-gray-100">
+                                <span class="text-xs text-gray-500 font-bold uppercase tracking-wider">Modal Dasar (Per 1 Pcs)</span>
+                                <span id="cogs-res-unit-cost" class="text-xl font-black text-brand-blue block mt-0.5">Rp 0</span>
+                            </div>
+                            
+                            <div class="p-5 bg-gradient-to-br from-brand-pink to-brand-purple rounded-2xl shadow-lg text-white mt-4 relative overflow-hidden">
+                                <div class="absolute right-0 top-0 opacity-10"><i data-lucide="tag" class="w-24 h-24 -mr-4 -mt-4"></i></div>
+                                <span class="text-[11px] font-bold text-pink-100 uppercase tracking-widest block relative z-10">Rekomendasi Harga Jual</span>
+                                <span id="cogs-res-suggested-price" class="text-3xl font-black block mt-1 relative z-10">Rp 0</span>
+                            </div>
+                            
+                            <div class="pt-2">
+                                <span class="text-xs text-gray-500 font-bold">Untung Bersih didapat (Per Pcs):</span>
+                                <span id="cogs-res-profit-unit" class="text-lg font-black text-emerald-500 block mt-0.5">Rp 0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-auto pt-4 border-t border-gray-100">
+                        <button onclick="applyCOGStoInvoice()" class="w-full py-3.5 rounded-xl bg-white border-2 border-brand-blue hover:bg-blue-50 text-brand-blue font-extrabold text-sm flex items-center justify-center gap-2 transition-all">
+                            <i data-lucide="arrow-right" class="w-5 h-5"></i> Pakai Harga ini ke Invoice
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Tab 4: Otomasi Chat AI & Marketing Copywriting -->
+        <section id="tab-marketing" class="tab-content space-y-6">
+            <div class="p-6 md:p-8 rounded-3xl bg-gradient-to-r from-purple-50 to-pink-50 border border-purple-100 relative overflow-hidden">
+                <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                        <h1 class="text-2xl font-extrabold text-gray-900 flex items-center gap-3">
+                            <div class="p-2.5 bg-white rounded-xl shadow-sm text-brand-purple"><i data-lucide="sparkles" class="w-6 h-6"></i></div>
+                            Pembuat Teks Promosi Instan
+                        </h1>
+                        <p class="text-sm text-gray-600 mt-2 max-w-xl">Bikin kata-kata jualan atau balasan CS otomatis yang menarik perhatian pembeli, 100% tanpa ribet, langsung jadi, dan tinggal salin.</p>
+                    </div>
+                    <span class="bg-white text-brand-purple px-4 py-2 rounded-full font-bold text-xs shadow-sm border border-purple-100 shrink-0 flex items-center gap-2">
+                        <i data-lucide="zap" class="w-4 h-4"></i> Smart Local Engine
+                    </span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- CS Quick Templates -->
+                <div class="glass-card p-6 rounded-3xl space-y-4 shadow-md shadow-gray-200/40">
+                    <h3 class="text-lg font-extrabold text-gray-900 border-b border-gray-100 pb-3 flex items-center gap-2">
+                        <i data-lucide="message-circle" class="text-brand-teal w-5 h-5"></i> Balasan Cepat CS
+                    </h3>
+                    <p class="text-xs text-gray-500">Klik untuk langsung menyalin template balasan standar.</p>
+                    
+                    <div class="space-y-3 pt-2">
+                        <button onclick="loadTemplate('salam')" class="w-full text-left p-4 rounded-2xl bg-gray-50 border border-gray-100 hover:border-brand-teal hover:bg-white shadow-sm transition-all group">
+                            <span class="text-sm font-extrabold text-gray-800 block group-hover:text-brand-teal transition-colors">👋 Salam Pembuka Hangat</span>
+                            <span class="text-xs text-gray-500 block mt-1 line-clamp-2">"Halo Kak! Selamat datang, silakan jika ada yang ingin ditanyakan..."</span>
+                        </button>
+                        <button onclick="loadTemplate('followup')" class="w-full text-left p-4 rounded-2xl bg-gray-50 border border-gray-100 hover:border-brand-purple hover:bg-white shadow-sm transition-all group">
+                            <span class="text-sm font-extrabold text-gray-800 block group-hover:text-brand-purple transition-colors">⏳ Follow-Up Belum Bayar</span>
+                            <span class="text-xs text-gray-500 block mt-1 line-clamp-2">"Hanya mengingatkan pesanan Kakak masih tersimpan, apakah ingin dilanjut..."</span>
+                        </button>
+                        <button onclick="loadTemplate('resi')" class="w-full text-left p-4 rounded-2xl bg-gray-50 border border-gray-100 hover:border-brand-blue hover:bg-white shadow-sm transition-all group">
+                            <span class="text-sm font-extrabold text-gray-800 block group-hover:text-brand-blue transition-colors">📦 Info Resi Pengiriman</span>
+                            <span class="text-xs text-gray-500 block mt-1 line-clamp-2">"Kabar baik! Paket sudah meluncur ke alamat Kakak..."</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- AI Copywriting Generator -->
+                <div class="glass-card p-6 md:p-8 rounded-3xl lg:col-span-2 space-y-5 shadow-xl shadow-pink-900/5 border-t-4 border-t-brand-pink">
+                    <div class="border-b border-gray-100 pb-3">
+                        <h3 class="text-lg font-extrabold text-gray-900 flex items-center gap-2">
+                            <i data-lucide="pen-tool" class="text-brand-pink w-5 h-5"></i> Bikin Kata-Kata Promosi (Copywriting)
+                        </h3>
+                    </div>
+
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Barang yang dijual / Nama Usaha</label>
+                            <input type="text" id="ai-product" placeholder="Contoh: Hijab Bella Square Premium" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-pink focus:border-transparent text-sm transition">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Apa penawaran / promonya saat ini?</label>
+                            <input type="text" id="ai-promo" placeholder="Contoh: Beli 2 Gratis 1, Gratis Ongkir, Bahan super adem" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-pink focus:border-transparent text-sm transition">
+                        </div>
+                        
+                        <div>
+                            <label class="block text-xs font-bold text-gray-700 mb-1.5">Gaya Bahasa (Tone)</label>
+                            <select id="ai-tone" class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-pink text-sm transition font-medium cursor-pointer">
+                                <option value="santai">Asyik, Kekinian & Ramah Anak Muda</option>
+                                <option value="profesional">Elegan, Mewah & Profesional</option>
+                                <option value="heboh">Heboh, Mendesak (Promo Cepat Habis!)</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 flex flex-col gap-4 border-t border-gray-100">
+                        <button onclick="generateInstantCopywriting()" id="ai-generate-btn" class="w-full py-4 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-extrabold text-sm flex items-center justify-center gap-2 shadow-lg transition-all hover:-translate-y-1">
+                            <i data-lucide="wand-2" class="w-5 h-5 text-yellow-400"></i> Buat Teks Promosi Ajaib!
+                        </button>
+                        
+                        <div class="relative mt-2">
+                            <div class="absolute -top-3 left-4 bg-white px-2 text-xs font-bold text-brand-purple">Hasil Copywriting:</div>
+                            <textarea id="ai-result" placeholder="Hasil tulisan ajaib akan muncul di sini..." class="w-full h-48 p-5 pt-6 rounded-2xl bg-purple-50/30 border-2 border-purple-100 text-sm text-gray-800 focus:outline-none focus:bg-white focus:border-brand-purple transition leading-relaxed"></textarea>
+                            <button onclick="copyToClipboardText('ai-result')" class="absolute bottom-4 right-4 px-4 py-2 rounded-lg bg-brand-purple text-white hover:bg-purple-700 font-bold text-xs shadow-md transition-all flex items-center gap-2" title="Salin Teks">
+                                <i data-lucide="copy" class="w-4 h-4"></i> Salin Semua
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Settings Dialog Modal (In-App Modal) -->
+    <div id="settings-modal" class="fixed inset-0 z-50 hidden bg-gray-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white max-w-sm w-full rounded-3xl p-6 md:p-8 space-y-5 shadow-2xl animate__animated animate__zoomIn border border-gray-100">
+            <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+                <h3 class="text-lg font-extrabold text-gray-900 flex items-center gap-2">
+                    <i data-lucide="store" class="text-brand-purple w-6 h-6"></i> Identitas Toko
+                </h3>
+                <button onclick="closeSettings()" class="text-gray-400 hover:text-gray-800 transition">
+                    <i data-lucide="x" class="w-6 h-6"></i>
+                </button>
+            </div>
+
+            <div class="space-y-4 pt-2">
+                <div>
+                    <label class="block text-xs font-bold text-gray-700 mb-1.5">Nama Usaha / Toko Anda</label>
+                    <input type="text" id="config-shop-name" placeholder="Masukkan nama toko..." class="w-full px-4 py-3 rounded-xl bg-gray-50 border border-gray-200 text-gray-900 text-sm focus:outline-none focus:bg-white focus:ring-2 focus:ring-brand-purple font-bold">
+                    <p class="text-[11px] text-gray-500 mt-2 leading-tight">Nama ini akan digunakan secara otomatis di kop Surat/Struk Invoice dan pesan WhatsApp kepada pelanggan.</p>
+                </div>
+            </div>
+
+            <div class="pt-4 flex gap-3 border-t border-gray-100">
+                <button onclick="saveSettings()" class="flex-1 py-3 rounded-xl bg-gray-900 hover:bg-gray-800 text-white font-bold text-sm transition-all shadow-md">
+                    Simpan Perubahan
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert / Toast Container -->
+    <div id="toast" class="fixed bottom-6 right-6 z-50 hidden px-5 py-4 rounded-2xl bg-gray-900 text-white font-bold text-sm shadow-2xl shadow-gray-900/20 border border-gray-700 flex items-center gap-3 animate__animated">
+        <div id="toast-icon" class="text-white"><i data-lucide="check-circle" class="w-5 h-5"></i></div> 
+        <span id="toast-message">Pesan Toast!</span>
+    </div>
+
+    <!-- Footer -->
+    <footer class="bg-white border-t border-gray-200 py-8 px-4 text-center mt-12">
+        <div class="max-w-7xl mx-auto flex flex-col items-center justify-center gap-2">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-brand-pink via-brand-purple to-brand-blue flex items-center justify-center mb-2">
+                <i data-lucide="zap" class="text-white w-5 h-5"></i>
+            </div>
+            <span class="text-sm font-bold text-gray-800">BizFlow Automation</span>
+            <span class="text-xs font-medium text-gray-500">© 2026. Dirancang Khusus untuk Wirausaha Mandiri.</span>
+        </div>
+    </footer>
+
+    <!-- Logic Engine Script -->
+    <script>
+        // State management
+        let state = {
+            transactions: [],
+            shopName: 'Toko Hebat Mandiri',
+            cogsResult: null
+        };
+
+        let performanceChartInstance = null;
+
+        // On document load
+        window.onload = function() {
+            lucide.createIcons();
+            loadStateFromStorage();
+            
+            // Atur nama toko default jika kosong
+            if(!state.shopName) state.shopName = 'Toko Hebat Mandiri';
+            document.getElementById('config-shop-name').value = state.shopName;
+            
+            initializeChart();
+            renderTransactionsTable();
+            updateDashboardStats();
+            
+            // Set default tab navigation view
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-white/50 transition-all";
+            });
+            document.querySelector('.tab-btn').className = "tab-btn active-tab flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-lg text-gray-800 bg-white shadow-sm border border-gray-200 transition-all";
+        }
+
+        // Handle navigation tabs
+        function switchTab(tabId) {
+            // Sembunyikan semua konten
+            document.querySelectorAll('.tab-content').forEach(element => {
+                element.classList.remove('active');
+            });
+            
+            // Tampilkan yang diklik
+            const activeTab = document.getElementById('tab-' + tabId);
+            activeTab.classList.add('active');
+
+            // Reset Desktop Menu
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.className = "tab-btn flex items-center gap-2 text-sm font-semibold px-4 py-2 rounded-lg text-gray-500 hover:text-gray-800 hover:bg-white/50 transition-all";
+            });
+            const currentDesktopBtn = Array.from(document.querySelectorAll('.tab-btn')).find(b => b.getAttribute('onclick').includes(tabId));
+            if (currentDesktopBtn) {
+                currentDesktopBtn.className = "tab-btn active-tab flex items-center gap-2 text-sm font-bold px-4 py-2 rounded-lg text-gray-800 bg-white shadow-sm border border-gray-200 transition-all";
+            }
+
+            // Reset Mobile Menu
+            document.querySelectorAll('.tab-btn-mobile').forEach(btn => {
+                btn.className = "tab-btn-mobile snap-start shrink-0 flex items-center gap-2 text-xs font-semibold px-4 py-2 rounded-lg text-gray-500 bg-gray-100 border border-transparent transition-all";
+            });
+            const currentMobileBtn = Array.from(document.querySelectorAll('.tab-btn-mobile')).find(b => b.getAttribute('onclick').includes(tabId));
+            if (currentMobileBtn) {
+                currentMobileBtn.className = "tab-btn-mobile snap-start shrink-0 flex items-center gap-2 text-xs font-bold px-4 py-2 rounded-lg text-gray-800 bg-white shadow-sm border border-gray-200 transition-all";
+            }
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Storage controllers
+        function loadStateFromStorage() {
+            const stored = localStorage.getItem('bizflow_state_v2');
+            if (stored) {
+                try {
+                    state = JSON.parse(stored);
+                    document.getElementById('config-shop-name').value = state.shopName || 'Toko Hebat Mandiri';
+                } catch (e) {
+                    console.error("Gagal membaca state lokal", e);
+                }
+            }
+        }
+
+        function saveStateToStorage() {
+            localStorage.setItem('bizflow_state_v2', JSON.stringify(state));
+            updateDashboardStats();
+            updateChart();
+        }
+
+        // Toast Notifikasi (Elegant Style)
+        function showToast(message, colorClass = 'text-brand-pink') {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+            
+            toastMsg.innerText = message;
+            toastIcon.className = colorClass;
+            
+            toast.className = `fixed bottom-6 right-6 z-50 px-5 py-4 rounded-2xl bg-gray-900 text-white font-bold text-sm shadow-2xl shadow-gray-900/20 border border-gray-700 flex items-center gap-3 animate__animated animate__fadeInUp`;
+            toast.classList.remove('hidden');
+
+            setTimeout(() => {
+                toast.classList.add('animate__fadeOutDown');
+                setTimeout(() => {
+                    toast.classList.add('hidden');
+                    toast.classList.remove('animate__fadeOutDown', 'animate__fadeInUp');
+                }, 500);
+            }, 3000);
+        }
+
+        // Settings Dialog
+        function openSettings() {
+            document.getElementById('settings-modal').classList.remove('hidden');
+        }
+
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.add('hidden');
+        }
+
+        function saveSettings() {
+            const newName = document.getElementById('config-shop-name').value.trim();
+            state.shopName = newName || 'Toko Hebat Mandiri';
+            saveStateToStorage();
+            closeSettings();
+            showToast('Nama Usaha berhasil disimpan!', 'text-emerald-400');
+        }
+
+        // ----------------- OTOMASI INVOICE & ORDER -----------------
+        function generateInvoice() {
+            const client = document.getElementById('inv-client').value.trim();
+            const phone = document.getElementById('inv-phone').value.trim();
+            const item = document.getElementById('inv-item').value.trim();
+            const price = parseFloat(document.getElementById('inv-price').value) || 0;
+            const qty = parseInt(document.getElementById('inv-qty').value) || 1;
+            const discount = parseFloat(document.getElementById('inv-discount').value) || 0;
+            const payment = document.getElementById('inv-payment').value;
+            const notes = document.getElementById('inv-notes').value.trim();
+
+            if (!client || !phone || !item || price <= 0) {
+                showToast('Isi form yang bertanda bintang (*) ya!', 'text-red-400');
+                return;
+            }
+
+            const transactionId = "INV-" + Date.now().toString().slice(-6);
+            const total = (price * qty) - discount;
+
+            const newTx = {
+                id: transactionId,
+                date: new Date().toLocaleDateString('id-ID'),
+                client,
+                phone, // Simpan mentah, diformat saat kirim
+                item,
+                price,
+                qty,
+                discount,
+                payment,
+                notes: notes,
+                total
+            };
+
+            state.transactions.unshift(newTx);
+            saveStateToStorage();
+            renderTransactionsTable();
+
+            // Render Preview Invoice
+            document.getElementById('inv-preview-id').innerText = "#" + transactionId;
+            document.getElementById('inv-preview-date').innerText = "Tanggal: " + newTx.date;
+            document.getElementById('inv-preview-client').innerText = client;
+            document.getElementById('inv-preview-phone').innerText = phone;
+            document.getElementById('inv-preview-pay').innerText = payment;
+            document.getElementById('inv-preview-desc').innerText = item;
+            document.getElementById('inv-preview-qty').innerText = qty;
+            document.getElementById('inv-preview-price').innerText = "Rp " + price.toLocaleString('id-ID');
+            document.getElementById('inv-preview-total-row').innerText = "Rp " + (price * qty).toLocaleString('id-ID');
+            document.getElementById('inv-preview-disc-val').innerText = "-Rp " + discount.toLocaleString('id-ID');
+            document.getElementById('inv-preview-grand').innerText = "Rp " + total.toLocaleString('id-ID');
+
+            // Generate WhatsApp Text
+            generateWhatsAppText(newTx);
+            showToast('Struk & Teks WA Berhasil Dibuat!', 'text-emerald-400');
+            
+            // Scroll sedikit ke area teks wa biar user sadar
+            if(window.innerWidth < 1024) {
+                 document.getElementById('whatsapp-text-area').scrollIntoView({behavior: "smooth", block: "center"});
+            }
+        }
+
+        function generateWhatsAppText(tx) {
+            const notesText = tx.notes ? `\n*Catatan Khusus:*\n_${tx.notes}_` : "";
+            const waText = 
+`*STRUK PEMBELIAN - ${state.shopName.toUpperCase()}*
+================================
+
+*ID Transaksi :* #${tx.id}
+*Tanggal :* ${tx.date}
+
+Halo Kak *${tx.client}*,
+Terima kasih ya sudah memesan di toko kami! Berikut adalah detail pesanannya:
+
+*Rincian Barang:*
+- ${tx.item} (x${tx.qty}) = Rp ${(tx.price * tx.qty).toLocaleString('id-ID')}
+*Diskon :* -Rp ${tx.discount.toLocaleString('id-ID')}
+--------------------------------
+*TOTAL AKHIR :* *Rp ${tx.total.toLocaleString('id-ID')}*
+*Metode :* ${tx.payment} ${notesText}
+
+================================
+Mohon konfirmasi jika Kakak telah melakukan pembayaran/transfer agar barang bisa segera diproses kirim ya Kak. 
+
+Terima kasih banyak atas kepercayaannya! 🙏✨`;
+
+            document.getElementById('whatsapp-text-area').value = waText;
+        }
+
+        function copyToClipboard() {
+            const copyText = document.getElementById('whatsapp-text-area');
+            if (!copyText.value) {
+                showToast('Belum ada teks untuk disalin!', 'text-brand-pink');
+                return;
+            }
+            copyText.select();
+            document.execCommand('copy');
+            showToast('Teks berhasil disalin ke clipboard!', 'text-brand-blue');
+        }
+
+        function copyToClipboardText(id) {
+            const copyText = document.getElementById(id);
+            if (!copyText.value) {
+                showToast('Tidak ada teks untuk disalin!', 'text-brand-pink');
+                return;
+            }
+            copyText.select();
+            document.execCommand('copy');
+            showToast('Teks berhasil disalin!', 'text-brand-purple');
+        }
+
+        // Fungsi Cerdas Format & Kirim WA
+        function sendWhatsApp() {
+            const phoneInput = document.getElementById('inv-phone').value.trim();
+            const messageRaw = document.getElementById('whatsapp-text-area').value;
+            
+            if (!phoneInput || !messageRaw) {
+                showToast('Silakan simpan struk terlebih dahulu di panel kiri!', 'text-red-400');
+                return;
+            }
+
+            // Bersihkan format nomor ke standar internasional (62) tanpa spasi/strip
+            let cleanPhone = phoneInput.replace(/[^0-9]/g, '');
+            if (cleanPhone.startsWith('0')) {
+                cleanPhone = '62' + cleanPhone.slice(1);
+            }
+
+            const message = encodeURIComponent(messageRaw);
+            const waUrl = `https://api.whatsapp.com/send?phone=${cleanPhone}&text=${message}`;
+            
+            // Buka di tab baru
+            window.open(waUrl, '_blank');
+        }
+
+        function resetInvoiceForm() {
+            document.getElementById('inv-client').value = '';
+            document.getElementById('inv-phone').value = '';
+            document.getElementById('inv-item').value = '';
+            document.getElementById('inv-price').value = '';
+            document.getElementById('inv-qty').value = '1';
+            document.getElementById('inv-discount').value = '0';
+            document.getElementById('inv-notes').value = '';
+            showToast('Formulir kembali kosong.', 'text-gray-400');
+        }
+
+        // ----------------- KALKULATOR COGS & MARGIN -----------------
+        function updateMarginLabel(val) {
+            document.getElementById('margin-percentage').innerText = val + "%";
+        }
+
+        function calculateCOGS() {
+            const raw = parseFloat(document.getElementById('cogs-raw-materials').value) || 0;
+            const pkg = parseFloat(document.getElementById('cogs-packaging').value) || 0;
+            const labor = parseFloat(document.getElementById('cogs-labor').value) || 0;
+            const utils = parseFloat(document.getElementById('cogs-utilities').value) || 0;
+            const qty = parseInt(document.getElementById('cogs-batch-qty').value) || 1;
+            const margin = parseFloat(document.getElementById('cogs-margin').value) || 40; // Default 40%
+
+            const totalCost = raw + pkg + labor + utils;
+            const costPerUnit = totalCost / qty;
+            
+            // Formula Harga Jual (Bottom-Up Method berbasis persentase keuntungan)
+            // Harga Jual = Modal Satuan / (1 - Margin%)
+            const marginDecimal = margin / 100;
+            // Pencegahan jika margin sangat tinggi mendekati 100%
+            let suggestedPrice = 0;
+            if(marginDecimal < 0.99) {
+                suggestedPrice = costPerUnit / (1 - marginDecimal);
+            } else {
+                suggestedPrice = costPerUnit * 10; // Fallback ekstrim
+            }
+            
+            const profitPerUnit = suggestedPrice - costPerUnit;
+
+            state.cogsResult = {
+                productName: document.getElementById('cogs-product-name').value || 'Produk Custom',
+                costPerUnit: Math.round(costPerUnit),
+                suggestedPrice: Math.ceil(suggestedPrice / 500) * 500 // Bulatkan ke atas ke kelipatan 500 terdekat agar harga cantik
+            };
+            
+            const calculatedProfit = state.cogsResult.suggestedPrice - costPerUnit;
+
+            // Render ke UI
+            document.getElementById('cogs-res-total-cost').innerText = "Rp " + totalCost.toLocaleString('id-ID');
+            document.getElementById('cogs-res-unit-cost').innerText = "Rp " + Math.round(costPerUnit).toLocaleString('id-ID');
+            document.getElementById('cogs-res-suggested-price').innerText = "Rp " + state.cogsResult.suggestedPrice.toLocaleString('id-ID');
+            document.getElementById('cogs-res-profit-unit').innerText = "Rp " + Math.round(calculatedProfit).toLocaleString('id-ID');
+
+            showToast('Perhitungan Modal Selesai!', 'text-brand-blue');
+        }
+
+        function applyCOGStoInvoice() {
+            if (!state.cogsResult) {
+                showToast('Hitung harganya dulu sebelum diterapkan ya!', 'text-red-400');
+                return;
+            }
+
+            document.getElementById('inv-item').value = state.cogsResult.productName;
+            document.getElementById('inv-price').value = state.cogsResult.suggestedPrice;
+            
+            switchTab('invoice');
+            showToast('Harga Jual berhasil dipindahkan ke Invoice!', 'text-brand-purple');
+        }
+
+        // ----------------- TEMPLATE CHAT & SMART AI ENGINE (Offline/Local) -----------------
+        function loadTemplate(type) {
+            let text = "";
+            const shop = state.shopName;
+            if (type === 'salam') {
+                text = `Halo Kak! Selamat datang di *${shop}* ✨\n\nAda yang bisa kami bantu hari ini? Silakan tinggalkan detail pertanyaan atau pesanan Kakak, admin kami akan segera merespons secepatnya. \n\nTerima kasih ya! 😊`;
+            } else if (type === 'followup') {
+                text = `Halo Kak! Kami dari tim *${shop}* 😊\n\nSekadar menginformasikan bahwa pesanan Kakak masih kami simpan di sistem. Apakah Kakak ingin melanjutkan proses pembayaran hari ini agar paketnya bisa ikut pengiriman kloter siang ini?\n\nJika butuh bantuan lain, jangan ragu untuk balas pesan ini ya Kak. Terima kasih!`;
+            } else if (type === 'resi') {
+                text = `Kabar gembira Kak! 🎉 Pesanan Kakak dari *${shop}* telah meluncur dengan aman.\n\nBerikut nomor resi pelacakan paketnya:\n*[MASUKKAN RESI]*\n\nSilakan dicek berkala ya Kak. Terima kasih banyak sudah berbelanja di tempat kami. Semoga suka dengan produknya! 🥰`;
+            }
+            document.getElementById('ai-result').value = text;
+            showToast('Template Balasan Siap Disalin!', 'text-brand-teal');
+        }
+
+        // Smart Local Engine untuk Copywriting Cerdas (Tanpa perlu API key)
+        function generateInstantCopywriting() {
+            const product = document.getElementById('ai-product').value.trim();
+            const promo = document.getElementById('ai-promo').value.trim();
+            const tone = document.getElementById('ai-tone').value;
+
+            if (!product) {
+                showToast('Masukkan nama produk atau usahanya ya!', 'text-red-400');
+                return;
+            }
+
+            const btn = document.getElementById('ai-generate-btn');
+            btn.innerHTML = '<i data-lucide="loader" class="w-5 h-5 animate-spin text-yellow-400"></i> Merangkai Kata Ajaib...';
+            btn.disabled = true;
+
+            // Mensimulasikan jeda pemrosesan otak agar terasa alami
+            setTimeout(() => {
+                let resultText = "";
+                const randomPrefix = [
+                    "Kabar Gembira!", "Perhatian!", "Spesial Buat Kamu!", "Jangan Lewatkan Ini!"
+                ];
+                const prefix = randomPrefix[Math.floor(Math.random() * randomPrefix.length)];
+                
+                const shop = state.shopName;
+                const promoText = promo ? `Dapatkan penawaran terbaik: *${promo}*` : 'Kualitas juara dengan harga bersahabat.';
+
+                if(tone === 'santai') {
+                    resultText = 
+`✨ *${prefix}* ✨\n\nLagi nyari yang pas buat nemenin harimu? Kenalin nih *${product}* dari ${shop}!\n\nCocok banget buat kamu yang pengen tampil beda tanpa ribet. Apalagi sekarang lagi ada kejutan spesial loh!\n\n🎁 ${promoText}\n\nUdah banyak banget yang buktiin, masa kamu belum? Yuk buruan amankan stokmu sekarang juga sebelum kehabisan. \n\nLangsung balas chat ini atau klik link di bio ya! 👇🛒`;
+                } else if (tone === 'profesional') {
+                    resultText = 
+`Tingkatkan Kualitas Hidup Anda dengan *${product}*\n\nSebagai solusi terbaik dari ${shop}, kami menghadirkan produk eksklusif yang dirancang khusus untuk memenuhi kebutuhan utama Anda.\n\nKeunggulan Utama Kami Hari Ini:\n✔️ ${promoText}\n✔️ Layanan premium & jaminan kepuasan pelanggan.\n✔️ Cocok sebagai investasi cerdas Anda.\n\nMari rasakan perbedaannya. Hubungi representatif kami sekarang untuk melakukan pemesanan atau konsultasi lebih lanjut.\n\nHormat kami,\nManajemen ${shop}`;
+                } else if (tone === 'heboh') {
+                    resultText = 
+`🚨 *PROMO GILA-GILAAN! STOK SANGAT TERBATAS!* 🚨\n\nSiapa cepat dia dapat! Buat kalian yang udah ngincer *${product}* dari lama, INI WAKTUNYA!\n\n🔥 ${promoText.toUpperCase()} 🔥\n\nBayangin, kualitas senyaman ini bisa kamu dapetin HARI INI JUGA. Jangan nyesel kalau besok harganya balik normal dan barangnya SOLD OUT total!\n\n🏃‍♂️ KETIK "MAU" SEKARANG atau langsung checkout sebelum ditikung yang lain! GO GO GO! 🛍️💨`;
+                }
+
+                document.getElementById('ai-result').value = resultText;
+                
+                btn.innerHTML = '<i data-lucide="wand-2" class="w-5 h-5 text-yellow-400"></i> Buat Teks Promosi Ajaib!';
+                btn.disabled = false;
+                lucide.createIcons();
+                showToast('Teks Copywriting Sukses Dibuat!', 'text-yellow-400');
+            }, 800);
+        }
+
+        // ----------------- TABEL & DASBOR UTAMA -----------------
+        function renderTransactionsTable() {
+            const tbody = document.getElementById('transaction-table-body');
+            tbody.innerHTML = '';
+
+            if (state.transactions.length === 0) {
+                tbody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="text-center p-8 text-gray-400">
+                            <div class="flex flex-col items-center gap-3">
+                                <i data-lucide="inbox" class="w-10 h-10 text-gray-300"></i>
+                                <span class="font-medium text-sm">Wah, belum ada transaksi nih.<br>Yuk mulai catat penjualan pertamamu!</span>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                lucide.createIcons();
+                return;
+            }
+
+            state.transactions.forEach((tx) => {
+                const tr = document.createElement('tr');
+                tr.className = "border-b border-gray-100 hover:bg-gray-50 transition-colors";
+                tr.innerHTML = `
+                    <td class="p-4">
+                        <span class="text-gray-900 font-bold block text-xs">#${tx.id}</span>
+                        <span class="text-[10px] text-gray-500 font-medium">${tx.date}</span>
+                    </td>
+                    <td class="p-4 text-gray-800 font-bold text-sm">${tx.client}</td>
+                    <td class="p-4 text-gray-600 text-xs">
+                        <span class="font-bold text-gray-800">${tx.item}</span> (x${tx.qty})
+                    </td>
+                    <td class="p-4 text-brand-pink font-black text-sm">Rp ${tx.total.toLocaleString('id-ID')}</td>
+                    <td class="p-4">
+                        <span class="px-3 py-1 rounded-full text-[10px] font-bold bg-emerald-100 text-emerald-700">Selesai</span>
+                    </td>
+                    <td class="p-4 text-right">
+                        <div class="flex justify-end gap-2">
+                            <button onclick="revisitWhatsAppText('${tx.id}')" class="p-2 rounded-lg bg-emerald-50 text-emerald-600 hover:bg-emerald-100 border border-emerald-100 transition shadow-sm" title="Kirim WA Lagi">
+                                <i data-lucide="send" class="w-4 h-4"></i>
+                            </button>
+                            <button onclick="deleteTransaction('${tx.id}')" class="p-2 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 border border-red-100 transition shadow-sm" title="Hapus">
+                                <i data-lucide="trash-2" class="w-4 h-4"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+            lucide.createIcons();
+        }
+
+        function revisitWhatsAppText(id) {
+            const tx = state.transactions.find(t => t.id === id);
+            if (tx) {
+                switchTab('invoice');
+                generateWhatsAppText(tx);
+                document.getElementById('whatsapp-text-area').scrollIntoView({ behavior: 'smooth' });
+                showToast('Teks WA Transaksi berhasil dimuat kembali.', 'text-brand-teal');
+            }
+        }
+
+        function deleteTransaction(id) {
+            state.transactions = state.transactions.filter(t => t.id !== id);
+            saveStateToStorage();
+            renderTransactionsTable();
+            showToast('Satu transaksi berhasil dihapus.', 'text-gray-500');
+        }
+
+        function clearAllTransactions() {
+            if (confirm("Hapus semua riwayat transaksi? Data yang dihapus tidak bisa dikembalikan lho.")) {
+                state.transactions = [];
+                saveStateToStorage();
+                renderTransactionsTable();
+                showToast('Semua riwayat dibersihkan secara total.', 'text-brand-pink');
+            }
+        }
+
+        function updateDashboardStats() {
+            let totalRevenue = 0;
+            let totalProfit = 0;
+            
+            state.transactions.forEach(t => {
+                totalRevenue += t.total;
+                // Estimasi margin keuntungan bersih pukul rata 35% untuk dasbor jika tidak hitung cogs
+                totalProfit += t.total * 0.35;
+            });
+
+            document.getElementById('stat-revenue').innerText = "Rp " + totalRevenue.toLocaleString('id-ID');
+            document.getElementById('stat-transactions').innerText = state.transactions.length + " Trx";
+            document.getElementById('stat-profit').innerText = "Rp " + Math.round(totalProfit).toLocaleString('id-ID');
+        }
+
+        // Ekspor data ke CSV
+        function downloadCSVData() {
+            if (state.transactions.length === 0) {
+                showToast('Tidak ada data transaksi yang bisa direkap.', 'text-red-400');
+                return;
+            }
+
+            let csvContent = "data:text/csv;charset=utf-8,";
+            csvContent += "ID Transaksi,Tanggal,Nama Pelanggan,No. WhatsApp,Nama Produk,Harga Satuan,Jumlah Beli,Diskon,Tipe Pembayaran,Total Tagihan\n";
+
+            state.transactions.forEach(t => {
+                const row = `${t.id},${t.date},"${t.client}","${t.phone}","${t.item}",${t.price},${t.qty},${t.discount},"${t.payment}",${t.total}`;
+                csvContent += row + "\n";
+            });
+
+            const encodedUri = encodeURI(csvContent);
+            const link = document.createElement("a");
+            link.setAttribute("href", encodedUri);
+            link.setAttribute("download", `Rekap_Omset_${state.shopName.replace(/\s+/g, '_')}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast('Laporan penjualan sukses diunduh (CSV).', 'text-brand-blue');
+        }
+
+        // ----------------- VISUALISASI GRAFIK -----------------
+        function initializeChart() {
+            const ctx = document.getElementById('performanceChart').getContext('2d');
+            
+            const labels = ['Trx 1', 'Trx 2', 'Trx 3', 'Trx 4', 'Trx 5', 'Trx 6'];
+            const datasetRevenue = [0, 0, 0, 0, 0, 0];
+            const datasetProfit = [0, 0, 0, 0, 0, 0];
+
+            performanceChartInstance = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'Omset Kotor (Rp)',
+                            data: datasetRevenue,
+                            borderColor: '#FF2E93',
+                            backgroundColor: 'rgba(255, 46, 147, 0.1)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        },
+                        {
+                            label: 'Estimasi Untung (Rp)',
+                            data: datasetProfit,
+                            borderColor: '#06B6D4',
+                            backgroundColor: 'rgba(6, 182, 212, 0.15)',
+                            borderWidth: 3,
+                            fill: true,
+                            tension: 0.4
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            labels: {
+                                color: '#475569',
+                                font: {
+                                    family: 'Plus Jakarta Sans',
+                                    size: 11,
+                                    weight: 'bold'
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            grid: { color: 'rgba(0, 0, 0, 0.04)' },
+                            ticks: {
+                                color: '#64748B',
+                                font: { family: 'Plus Jakarta Sans', weight: '500' }
+                            }
+                        },
+                        x: {
+                            grid: { color: 'rgba(0, 0, 0, 0.04)' },
+                            ticks: {
+                                color: '#64748B',
+                                font: { family: 'Plus Jakarta Sans', weight: '500' }
+                            }
+                        }
+                    }
+                }
+            });
+            updateChart();
+        }
+
+        function updateChart() {
+            if (!performanceChartInstance) return;
+
+            // Kelompokkan 6 transaksi terbaru (dari kiri ke kanan/terlama ke terbaru)
+            const subset = state.transactions.slice(0, 6).reverse();
+            
+            if (subset.length > 0) {
+                const labels = subset.map(t => "#" + t.id.split('-')[1]); 
+                const revenues = subset.map(t => t.total);
+                const profits = subset.map(t => Math.round(t.total * 0.35));
+                
+                performanceChartInstance.data.labels = labels;
+                performanceChartInstance.data.datasets[0].data = revenues;
+                performanceChartInstance.data.datasets[1].data = profits;
+            } else {
+                performanceChartInstance.data.labels = ['-', '-', '-', '-', '-', '-'];
+                performanceChartInstance.data.datasets[0].data = [0, 0, 0, 0, 0, 0];
+                performanceChartInstance.data.datasets[1].data = [0, 0, 0, 0, 0, 0];
+            }
+            performanceChartInstance.update();
+        }
+    </script>
+</body>
+</html>
